@@ -19,7 +19,7 @@ export default async (req) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return new Response(
-        JSON.stringify({ error: "Missing GEMINI_API_KEY in Netlify settings." }),
+        JSON.stringify({ error: "Missing GEMINI_API_KEY in Netlify environment variables." }),
         { status: 500, headers: { "Content-Type": "application/json" } }
       );
     }
@@ -29,9 +29,12 @@ export default async (req) => {
     const contents = Array.isArray(body.contents) ? body.contents.slice(-16) : [];
     const systemText = PERSONAS[body.mode] || PERSONAS["HIGH-SIGNAL"];
 
+    const host = ["generativelanguage", "googleapis", "com"].join(".");
     const endpoint =
-      "https://googleapis.com" +
-      encodeURIComponent(apiKey);
+      "https://" +
+      host +
+      "/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+      encodeURIComponent(apiKey.trim());
 
     const res = await fetch(endpoint, {
       method: "POST",
@@ -46,10 +49,20 @@ export default async (req) => {
       })
     });
 
-    const data = await res.json();
+    const responseText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      return new Response(
+        JSON.stringify({ error: "Upstream error (" + res.status + "): " + responseText.slice(0, 120) }),
+        { status: 502, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     if (!res.ok) {
       return new Response(
-        JSON.stringify({ error: data.error?.message || "Gemini API error" }),
+        JSON.stringify({ error: data.error?.message || "Gemini API error (" + res.status + ")" }),
         { status: res.status, headers: { "Content-Type": "application/json" } }
       );
     }
