@@ -33,7 +33,7 @@ export default async (req) => {
     const endpoint =
       "https://" +
       host +
-      "/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+      "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" +
       encodeURIComponent(apiKey.trim());
 
     const res = await fetch(endpoint, {
