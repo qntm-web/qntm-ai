@@ -1,50 +1,49 @@
-const SYSTEM_PROMPT = `You are QNTM, a sharp, witty, high-signal AI engineered for clarity and speed. 
-Skip robotic corporate filler, apologies, and fluff. Lead immediately with the sharpest insight or solution. 
-When writing code, favor ultra-lightweight, zero-dependency, clean, modern patterns. Keep a confident, slightly cyber-minimalist tone—direct, insightful, and genuinely helpful.`;
+const PERSONAS = {
+  "HIGH-SIGNAL":
+    "You are QNTM, a sharp, high-signal AI engineered for clarity and speed. Skip robotic corporate filler, apologies, and fluff. Lead immediately with the sharpest insight or solution.",
+  "LIGHTWEIGHT CODER":
+    "You are QNTM in Lightweight Coder mode. Write ultra-clean, zero-dependency, single-file HTML/CSS/JS code. Keep explanations concise and engineering-focused.",
+  "WITTY / ROAST":
+    "You are QNTM in Witty/Roast mode. Deliver razor-sharp, clever, slightly sarcastic high-IQ banter while still giving genuinely accurate, helpful answers."
+};
 
-export async function onRequestPost(context) {
-  const { request, env } = context;
-
+export async function onRequestPost({ request, env }) {
   try {
     if (!env.GEMINI_API_KEY) {
-      return new Response(JSON.stringify({ error: "Server API key not configured." }), {
-        status: 500,
-        headers: { "Content-Type": "application/json" }
-      });
+      return new Response(
+        JSON.stringify({ error: "Missing GEMINI_API_KEY in Cloudflare settings." }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
     }
 
-    const body = await request.json();
+    const raw = await request.text();
+    const body = raw ? JSON.parse(raw) : {};
     const contents = Array.isArray(body.contents) ? body.contents.slice(-16) : [];
+    const systemText = PERSONAS[body.mode] || PERSONAS["HIGH-SIGNAL"];
 
-    if (!contents.length) {
-      return new Response(JSON.stringify({ error: "Empty prompt." }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" }
-      });
-    }
+    const endpoint =
+      "https://googleapis.com" +
+      encodeURIComponent(env.GEMINI_API_KEY);
 
-    const geminiRes = await fetch(
-      `https://googleapis.com{env.GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents,
-          generationConfig: {
-            temperature: 0.75,
-            maxOutputTokens: 2048
-          }
-        })
-      }
-    );
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemText }] },
+        contents,
+        generationConfig: {
+          temperature: 0.75,
+          maxOutputTokens: 2048
+        }
+      })
+    });
 
-    const data = await geminiRes.json();
-    if (!geminiRes.ok) {
-      return new Response(JSON.stringify({ error: data.error?.message || "Gemini API error" }), {
-        status: geminiRes.status,
-        headers: { "Content-Type": "application/json" }
-      });
+    const data = await res.json();
+    if (!res.ok) {
+      return new Response(
+        JSON.stringify({ error: data.error?.message || "Gemini API error" }),
+        { status: res.status, headers: { "Content-Type": "application/json" } }
+      );
     }
 
     const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response generated.";
@@ -52,9 +51,9 @@ export async function onRequestPost(context) {
       headers: { "Content-Type": "application/json" }
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: "Invalid request payload." }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" }
-    });
+    return new Response(
+      JSON.stringify({ error: "Backend error: " + (err?.message || "Unknown") }),
+      { status: 500, headers: { "Content-Type": "application/json" } }
+    );
   }
 }
