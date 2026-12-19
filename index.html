@@ -1,683 +1,2649 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QNTM // High-Signal AI</title>
-  <style>
-    :root {
-      --bg: #07090f;
-      --sidebar: #0b0e17;
-      --panel: #101524;
-      --panel-alt: #151c30;
-      --border: #1e2840;
-      --accent: #00f5d4;
-      --accent-dim: rgba(0, 245, 212, 0.12);
-      --pink: #ff007f;
-      --text: #eef2ff;
-      --muted: #8896b0;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QNTM // HIGH-SIGNAL AI</title>
+    <meta
+      name="description"
+      content="Ultra-sleek, cyber-minimalist AI chat interface with LaTeX math formatting, syntax-styled code blocks, persona modes, and persistent session history."
+    />
+    <meta property="og:title" content="QNTM // HIGH-SIGNAL AI" />
+    <meta
+      property="og:description"
+      content="Ultra-sleek, cyber-minimalist AI chat interface with LaTeX math formatting, syntax-styled code blocks, persona modes, and persistent session history."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --bg-void: #05070a;
+        --bg-sidebar: #080c12;
+        --bg-surface: #0b1018;
+        --bg-surface-elevated: #0f1622;
+        --bg-code: #070b11;
+        --bg-code-header: #0d141f;
+        --bg-user: rgba(6, 182, 212, 0.11);
+        --bg-hover: rgba(148, 163, 184, 0.08);
+        --bg-active: rgba(34, 211, 238, 0.12);
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+        --border-subtle: rgba(148, 163, 184, 0.13);
+        --border-strong: rgba(148, 163, 184, 0.24);
+        --border-cyan: rgba(34, 211, 238, 0.38);
+        --border-cyan-soft: rgba(34, 211, 238, 0.22);
+        --border-error: rgba(248, 113, 113, 0.42);
 
-    html, body {
-      height: 100%;
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      overflow: hidden;
-    }
+        --text-primary: #e8eef5;
+        --text-secondary: #9fb0c4;
+        --text-muted: #6e8199;
+        --text-cyan: #67e8f9;
+        --text-cyan-bright: #22d3ee;
+        --text-error: #fca5a5;
 
-    /* Custom Sleek Scrollbar */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #232f4b;
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--accent);
-    }
+        --accent-cyan: #22d3ee;
+        --accent-cyan-deep: #06b6d4;
+        --accent-cyan-glow: rgba(34, 211, 238, 0.26);
 
-    .app {
-      display: flex;
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
-    }
+        --syntax-kw: #67e8f9;
+        --syntax-str: #86efac;
+        --syntax-num: #fcd34d;
+        --syntax-cmt: #64748b;
+        --syntax-fn: #93c5fd;
+        --syntax-type: #c4b5fd;
 
-    /* Sidebar */
-    .sidebar {
-      width: 260px;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      transition: transform 0.25s ease;
-      z-index: 20;
-    }
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
 
-    .sidebar-top {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+        --sidebar-width: 272px;
+        --topbar-height: 60px;
 
-    .brand {
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      color: #fff;
-    }
+        --font-sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        --font-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, "Times New Roman", serif;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-    }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
 
-    .new-chat-btn {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 9px;
-      border: 1px solid rgba(0, 245, 212, 0.35);
-      background: var(--accent-dim);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.18s ease;
-    }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        background: var(--bg-void);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.5;
+        letter-spacing: 0.008em;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
 
-    .new-chat-btn:hover {
-      background: var(--accent);
-      color: #07090f;
-    }
+      button,
+      textarea,
+      input {
+        font: inherit;
+        color: inherit;
+      }
 
-    .history-label {
-      padding: 12px 16px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
+      button {
+        cursor: pointer;
+        background: transparent;
+        border: none;
+        padding: 0;
+      }
 
-    .history-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 4px 10px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+      button:focus-visible,
+      textarea:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent-cyan);
+        outline-offset: 2px;
+      }
 
-    .hist-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 11px;
-      border-radius: 8px;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-      border: 1px solid transparent;
-      gap: 8px;
-    }
+      /* Full-viewport flex shell */
+      .app-shell {
+        position: relative;
+        display: flex;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        background: var(--bg-void);
+      }
 
-    .hist-item:hover {
-      background: var(--panel);
-      color: var(--text);
-    }
-
-    .hist-item.active {
-      background: var(--panel-alt);
-      border-color: var(--border);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .hist-title {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
-
-    .del-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 14px;
-      cursor: pointer;
-      opacity: 0.6;
-      padding: 0 4px;
-    }
-
-    .del-btn:hover {
-      color: var(--pink);
-      opacity: 1;
-    }
-
-    /* Main Chat Area */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      height: 100vh;
-      background:
-        radial-gradient(circle at 80% 10%, rgba(0, 245, 212, 0.05), transparent 40%),
-        var(--bg);
-    }
-
-    .topbar {
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 14, 23, 0.85);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .menu-toggle {
-      display: none;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 7px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .personas {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .persona-btn {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .persona-btn:hover {
-      border-color: var(--accent);
-      color: var(--text);
-    }
-
-    .persona-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #07090f;
-      box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
-    }
-
-    /* Full-width scroll container with centered inner column */
-    .chat-scroll {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 24px 16px;
-      width: 100%;
-    }
-
-    .chat-inner {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .msg {
-      padding: 15px 19px;
-      border-radius: 14px;
-      line-height: 1.65;
-      font-size: 15px;
-      max-width: 86%;
-      min-width: 0;
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
-
-    .msg.user {
-      align-self: flex-end;
-      background: var(--accent-dim);
-      border: 1px solid rgba(0, 245, 212, 0.35);
-      color: #ffffff;
-      white-space: pre-wrap;
-    }
-
-    .msg.ai {
-      align-self: flex-start;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .msg.ai p {
-      margin-bottom: 10px;
-    }
-    .msg.ai p:last-child {
-      margin-bottom: 0;
-    }
-
-    .msg.ai ul, .msg.ai ol {
-      margin: 8px 0 12px 22px;
-    }
-    .msg.ai li {
-      margin-bottom: 5px;
-    }
-
-    .msg.ai strong {
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    /* Clean Math Styling */
-    .math-block {
-      display: block;
-      background: #090d16;
-      border-left: 3px solid var(--accent);
-      padding: 10px 14px;
-      margin: 10px 0;
-      border-radius: 6px;
-      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
-      font-size: 17px;
-      color: #a5f3fc;
-      overflow-x: auto;
-    }
-
-    .math-inline {
-      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
-      color: #67e8f9;
-      background: rgba(0, 245, 212, 0.08);
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-size: 15.5px;
-    }
-
-    /* Code Block with Copy Button & Zero Overflow */
-    .code-wrap {
-      margin: 12px 0;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #06080e;
-      overflow: hidden;
-      max-width: 100%;
-    }
-
-    .code-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 12px;
-      background: #0d121f;
-      border-bottom: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--muted);
-      font-family: Consolas, monospace;
-      text-transform: uppercase;
-    }
-
-    .copy-code-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 3px 9px;
-      border-radius: 5px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .copy-code-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .code-wrap pre {
-      padding: 13px;
-      overflow-x: auto;
-      font-family: Consolas, 'Courier New', monospace;
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: #a5f3fc;
-      margin: 0;
-    }
-
-    code.inline-code {
-      font-family: Consolas, monospace;
-      background: rgba(255, 255, 255, 0.08);
-      color: #67e8f9;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 13.5px;
-    }
-
-    /* Input Bar */
-    .input-area {
-      border-top: 1px solid var(--border);
-      background: var(--sidebar);
-      padding: 14px 16px;
-    }
-
-    .input-form {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-    }
-
-    textarea {
-      flex: 1;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 15px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-family: inherit;
-      resize: none;
-      min-height: 48px;
-      max-height: 150px;
-      outline: none;
-      line-height: 1.45;
-    }
-
-    textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(0, 245, 212, 0.12);
-    }
-
-    .send-btn {
-      height: 48px;
-      background: var(--accent);
-      color: #07090f;
-      border: none;
-      padding: 0 22px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 1px;
-      cursor: pointer;
-      transition: filter 0.15s ease;
-    }
-
-    .send-btn:hover {
-      filter: brightness(1.12);
-    }
-
-    .send-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    @media (max-width: 768px) {
+      /* Sidebar */
       .sidebar {
+        width: var(--sidebar-width);
+        flex-shrink: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--border-subtle);
+        overflow: hidden;
+        z-index: 40;
+        transition: transform 220ms var(--ease), margin-left 220ms var(--ease);
+      }
+
+      .app-shell.sidebar-collapsed .sidebar {
+        margin-left: calc(var(--sidebar-width) * -1);
+      }
+
+      .sidebar-header {
+        height: var(--topbar-height);
+        flex-shrink: 0;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .brand-mark {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: 0.14em;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .brand-glyph {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+        flex-shrink: 0;
+      }
+
+      .icon-btn:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+      }
+
+      .mobile-close-btn {
+        display: none;
+      }
+
+      .sidebar-action {
+        padding: 14px 14px 10px;
+        flex-shrink: 0;
+      }
+
+      .new-session-btn {
+        width: 100%;
+        height: 40px;
+        padding: 0 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-cyan-soft);
+        background: rgba(34, 211, 238, 0.06);
+        color: var(--text-cyan);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        transition: background-color 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease), color 160ms var(--ease);
+      }
+
+      .new-session-btn:hover {
+        background: rgba(34, 211, 238, 0.14);
+        border-color: var(--border-cyan);
+        color: #cffafe;
+        box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
+      }
+
+      .sidebar-section-label {
+        padding: 8px 16px 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        flex-shrink: 0;
+      }
+
+      .session-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 4px 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(34, 211, 238, 0.22) transparent;
+      }
+
+      .session-list::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .session-list::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .session-list::-webkit-scrollbar-thumb {
+        background: rgba(34, 211, 238, 0.22);
+        border-radius: 999px;
+      }
+
+      .session-list::-webkit-scrollbar-thumb:hover {
+        background: rgba(34, 211, 238, 0.5);
+      }
+
+      .session-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 10px 10px 12px;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+        min-width: 0;
+      }
+
+      .session-item:hover {
+        background: var(--bg-hover);
+      }
+
+      .session-item.active {
+        background: var(--bg-active);
+        border-color: var(--border-cyan-soft);
+      }
+
+      .session-select {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .session-title {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-item.active .session-title {
+        color: #cffafe;
+      }
+
+      .session-meta {
+        font-size: 11px;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .session-delete {
+        width: 26px;
+        height: 26px;
+        border-radius: var(--radius-sm);
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        line-height: 1;
+        color: var(--text-muted);
+        opacity: 0.72;
+        transition: opacity 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
+      }
+
+      .session-item:hover .session-delete,
+      .session-item.active .session-delete,
+      .session-delete:focus-visible {
+        opacity: 1;
+      }
+
+      .session-delete:hover {
+        background: rgba(248, 113, 113, 0.14);
+        color: var(--text-error);
+      }
+
+      .session-empty {
+        padding: 16px 12px;
+        font-size: 12px;
+        color: var(--text-muted);
+        text-align: center;
+      }
+
+      .sidebar-footer {
+        flex-shrink: 0;
+        padding: 10px 14px 14px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .sidebar-count {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .clear-btn {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        white-space: nowrap;
+        transition: color 150ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease);
+      }
+
+      .clear-btn:hover {
+        color: var(--text-error);
+        background: rgba(248, 113, 113, 0.08);
+      }
+
+      .clear-btn.confirming {
+        color: var(--text-error);
+        border-color: var(--border-error);
+        background: rgba(248, 113, 113, 0.12);
+      }
+
+      .sidebar-backdrop {
+        display: none;
         position: fixed;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        transform: translateX(-100%);
+        inset: 0;
+        background: rgba(0, 0, 0, 0.62);
+        z-index: 35;
+        opacity: 0;
+        transition: opacity 200ms var(--ease);
       }
-      .sidebar.open {
-        transform: translateX(0);
+
+      .sidebar-backdrop.visible {
+        display: block;
+        opacity: 1;
       }
-      .menu-toggle {
+
+      /* Main chat column */
+      .main-panel {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--bg-void);
+      }
+
+      /* Top bar */
+      .topbar {
+        min-height: var(--topbar-height);
+        flex-shrink: 0;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        background: rgba(5, 7, 10, 0.92);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .app-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mode-switcher {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex-shrink: 0;
+        max-width: 100%;
+      }
+
+      .mode-switcher::-webkit-scrollbar {
+        display: none;
+      }
+
+      .mode-pill {
+        padding: 7px 12px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        flex-shrink: 0;
+        border: 1px solid transparent;
+        transition: color 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+      }
+
+      .mode-pill:hover {
+        color: var(--text-primary);
+        background: var(--bg-hover);
+      }
+
+      .mode-pill.active {
+        color: #cffafe;
+        background: rgba(34, 211, 238, 0.14);
+        border-color: var(--border-cyan);
+        box-shadow: 0 0 14px rgba(34, 211, 238, 0.18);
+      }
+
+      /* Chat scroll viewport — scrollbar hugs far-right edge */
+      .chat-scroll {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scroll-behavior: smooth;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(34, 211, 238, 0.34) var(--bg-void);
+      }
+
+      .chat-scroll::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .chat-scroll::-webkit-scrollbar-track {
+        background: var(--bg-void);
+      }
+
+      .chat-scroll::-webkit-scrollbar-thumb {
+        background: rgba(34, 211, 238, 0.28);
+        border-radius: 999px;
+        border: 2px solid var(--bg-void);
+      }
+
+      .chat-scroll::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-cyan);
+      }
+
+      .chat-inner {
+        width: 100%;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 28px 24px 36px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      /* Empty state */
+      .welcome {
+        margin: auto 0;
+        padding: 40px 8px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 18px;
+        background: radial-gradient(circle at 50% 24%, rgba(34, 211, 238, 0.06), transparent 58%);
+      }
+
+      .welcome-emblem {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        border: 1px solid var(--border-cyan-soft);
+        background: rgba(34, 211, 238, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 32px rgba(34, 211, 238, 0.12);
+      }
+
+      .welcome-title {
+        margin: 0;
+        font-size: clamp(22px, 3vw, 30px);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .welcome-sub {
+        margin: 0;
+        max-width: 520px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      .starter-grid {
+        margin-top: 8px;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .starter-card {
+        padding: 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-surface);
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        transition: border-color 160ms var(--ease), background-color 160ms var(--ease), transform 160ms var(--ease);
+      }
+
+      .starter-card:hover {
+        border-color: var(--border-cyan-soft);
+        background: var(--bg-surface-elevated);
+        transform: translateY(-1px);
+      }
+
+      .starter-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.07em;
+        color: var(--text-cyan);
+        text-transform: uppercase;
+      }
+
+      .starter-text {
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text-secondary);
+      }
+
+      /* Messages */
+      .message-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        width: 100%;
+        animation: msgFade 180ms var(--ease);
+      }
+
+      @keyframes msgFade {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message-row.user {
+        align-items: flex-end;
+      }
+
+      .message-row.model,
+      .message-row.error {
+        align-items: flex-start;
+      }
+
+      .message-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        padding: 0 2px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .message-row.model .message-meta-role {
+        color: var(--text-cyan);
+      }
+
+      .message-row.error .message-meta-role {
+        color: var(--text-error);
+      }
+
+      .message-bubble {
+        min-width: 0;
+        max-width: 100%;
+        border-radius: var(--radius-lg);
+        overflow-wrap: break-word;
+        word-break: break-word;
+      }
+
+      .message-row.user .message-bubble {
+        max-width: min(82%, 640px);
+        padding: 12px 16px;
+        background: var(--bg-user);
+        border: 1px solid var(--border-cyan-soft);
+        color: var(--text-primary);
+        white-space: pre-wrap;
+        line-height: 1.6;
+      }
+
+      .message-row.model .message-bubble {
+        width: 100%;
+        padding: 18px 20px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        line-height: 1.68;
+      }
+
+      .message-row.error .message-bubble {
+        width: 100%;
+        padding: 14px 18px;
+        background: rgba(127, 29, 29, 0.16);
+        border: 1px solid var(--border-error);
+        color: var(--text-error);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+      }
+
+      .retry-btn {
+        padding: 7px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-error);
+        background: rgba(248, 113, 113, 0.12);
+        color: #fecaca;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 150ms var(--ease);
+      }
+
+      .retry-btn:hover {
+        background: rgba(248, 113, 113, 0.22);
+      }
+
+      /* Rendered Markdown Typography */
+      .md-content {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: break-word;
+      }
+
+      .md-content > *:first-child {
+        margin-top: 0;
+      }
+
+      .md-content > *:last-child {
+        margin-bottom: 0;
+      }
+
+      .md-content p {
+        margin: 0 0 12px;
+      }
+
+      .md-content h1,
+      .md-content h2,
+      .md-content h3,
+      .md-content h4 {
+        margin: 20px 0 10px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: #f1f5f9;
+        letter-spacing: 0.01em;
+      }
+
+      .md-content h1 {
+        font-size: 20px;
+      }
+
+      .md-content h2 {
+        font-size: 17px;
+      }
+
+      .md-content h3 {
+        font-size: 15px;
+        color: var(--text-cyan);
+      }
+
+      .md-content h4 {
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .md-content ul,
+      .md-content ol {
+        margin: 0 0 14px;
+        padding-left: 22px;
+      }
+
+      .md-content li {
+        margin: 5px 0;
+      }
+
+      .md-content li::marker {
+        color: var(--text-cyan);
+      }
+
+      .md-content strong {
+        font-weight: 700;
+        color: #f8fafc;
+      }
+
+      .md-content em {
+        color: #cbd5e1;
+      }
+
+      .md-content del {
+        color: var(--text-muted);
+      }
+
+      .md-content hr {
+        border: none;
+        border-top: 1px solid var(--border-subtle);
+        margin: 18px 0;
+      }
+
+      .md-content blockquote {
+        margin: 12px 0;
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        background: rgba(148, 163, 184, 0.05);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+      }
+
+      .md-content a {
+        color: var(--text-cyan-bright);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: rgba(34, 211, 238, 0.45);
+      }
+
+      .md-content a:hover {
+        color: #a5f3fc;
+      }
+
+      /* Inline code */
+      .inline-code {
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: rgba(148, 163, 184, 0.12);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        color: #e2e8f0;
+        overflow-wrap: anywhere;
+      }
+
+      /* Fenced code blocks */
+      .code-card {
+        margin: 14px 0;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-code);
+        overflow: hidden;
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 12px;
+        background: var(--bg-code-header);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .code-lang {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--text-secondary);
+        text-transform: lowercase;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .copy-btn {
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--text-secondary);
+        padding: 4px 10px;
+        border-radius: 5px;
+        border: 1px solid var(--border-subtle);
+        background: rgba(148, 163, 184, 0.06);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 150ms var(--ease), border-color 150ms var(--ease), background-color 150ms var(--ease);
+      }
+
+      .copy-btn:hover {
+        color: var(--text-cyan);
+        border-color: var(--border-cyan-soft);
+        background: rgba(34, 211, 238, 0.08);
+      }
+
+      .copy-btn.copied {
+        color: #cffafe;
+        border-color: var(--border-cyan);
+        background: rgba(34, 211, 238, 0.16);
+      }
+
+      .code-card pre {
+        margin: 0;
+        padding: 14px 16px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        max-width: 100%;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.58;
+        tab-size: 2;
+        color: #dce6f2;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(34, 211, 238, 0.25) transparent;
+      }
+
+      .code-card pre::-webkit-scrollbar {
+        height: 6px;
+      }
+
+      .code-card pre::-webkit-scrollbar-thumb {
+        background: rgba(34, 211, 238, 0.28);
+        border-radius: 999px;
+      }
+
+      .code-card code {
+        font-family: inherit;
+        white-space: pre;
+      }
+
+      .tok-kw { color: var(--syntax-kw); }
+      .tok-str { color: var(--syntax-str); }
+      .tok-num { color: var(--syntax-num); }
+      .tok-cmt { color: var(--syntax-cmt); font-style: italic; }
+      .tok-fn { color: var(--syntax-fn); }
+
+      /* Math / LaTeX glowing cyan cards & badges */
+      .math-card {
+        margin: 14px 0;
+        padding: 14px 18px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(180deg, rgba(8, 51, 68, 0.34), rgba(6, 26, 38, 0.42));
+        border: 1px solid rgba(34, 211, 238, 0.34);
+        box-shadow: 0 0 22px rgba(34, 211, 238, 0.09), inset 0 1px 0 rgba(165, 243, 252, 0.12);
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        text-align: center;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(34, 211, 238, 0.3) transparent;
+      }
+
+      .math-card::-webkit-scrollbar {
+        height: 5px;
+      }
+
+      .math-card::-webkit-scrollbar-thumb {
+        background: rgba(34, 211, 238, 0.3);
+        border-radius: 999px;
+      }
+
+      .math-expr {
         display: inline-block;
+        font-family: var(--font-math);
+        font-size: 18px;
+        line-height: 1.5;
+        color: #cffafe;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        text-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
       }
-      .msg {
-        max-width: 94%;
+
+      .math-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 1px;
+        padding: 1px 7px;
+        margin: 0 1px;
+        border-radius: 6px;
+        background: rgba(8, 51, 68, 0.42);
+        border: 1px solid rgba(34, 211, 238, 0.28);
+        box-shadow: 0 0 10px rgba(34, 211, 238, 0.08);
+        color: #a5f3fc;
+        font-family: var(--font-math);
+        font-size: 0.98em;
+        line-height: 1.3;
+        vertical-align: middle;
+        max-width: 100%;
+        overflow-x: auto;
       }
-    }
-  </style>
-</head>
-<body>
-Use code with caution.
- QNTM // AI
-+ New Session
 
-Saved Sessions
+      .math-frac {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        vertical-align: middle;
+        margin: 0 3px;
+        font-size: 0.88em;
+        line-height: 1.12;
+      }
 
-☰ Chats
+      .math-frac-num {
+        padding: 0 4px 2px;
+        border-bottom: 1px solid rgba(165, 243, 252, 0.72);
+      }
 
-HIGH-SIGNAL
-LIGHTWEIGHT CODER
-WITTY / ROAST
+      .math-frac-den {
+        padding: 2px 4px 0;
+      }
 
-SEND
+      .math-sqrt {
+        display: inline-flex;
+        align-items: stretch;
+        vertical-align: middle;
+        margin: 0 1px;
+      }
 
+      .math-sqrt-sym {
+        font-size: 1.05em;
+        line-height: 1;
+        padding-right: 1px;
+      }
 
-const STORAGE_KEY = "qntm_ai_sessions_v1";
-let sessions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-let activeId = null;
-let currentMode = "HIGH-SIGNAL";
-const sidebar = document.getElementById("sidebar");
-const historyList = document.getElementById("historyList");
-const chatScroll = document.getElementById("chatScroll");
-const chatInner = document.getElementById("chatInner");
-const chatForm = document.getElementById("chatForm");
-const promptInput = document.getElementById("promptInput");
-const sendBtn = document.getElementById("sendBtn");
-function saveSessions() {
-localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
-}
-function createSession() {
-const id = "chat_" + Date.now();
-sessions.unshift({
-id,
-title: "New Session",
-history: []
-});
-activeId = id;
-saveSessions();
-renderSidebar();
-renderMessages();
-}
-function getActiveSession() {
-return sessions.find(s => s.id === activeId);
-}
-function cleanMathExpression(expr) {
-return expr
-.replace(/\frac{([^}]+)}{([^}]+)}/g, "($1 / $2)")
-.replace(/\sqrt{([^}]+)}/g, "√($1)")
-.replace(/\times/g, "×")
-.replace(/\div/g, "÷")
-.replace(/\pm/g, "±")
-.replace(/\leq/g, "≤")
-.replace(/\geq/g, "≥")
-.replace(/\neq/g, "≠")
-.replace(/\approx/g, "≈")
-.replace(/\pi/g, "π")
-.replace(/\theta/g, "θ")
-.replace(/\cdot/g, "·")
-.replace(/^{([^}]+)}/g, "^$1")
-.replace(/{|}/g, "")
-.trim();
-}
-function formatRichText(raw) {
-const codeBlocks = [];
-let text = raw.replace(/([a-zA-Z0-9_-]*)\n?([\s\S]*?)/g, (_, lang, code) => {
-const idx = codeBlocks.length;
-const safeCode = code.replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">");
-codeBlocks.push(<div class="code-wrap"> <div class="code-head"> <span>${lang || "code"}</span> <button type="button" class="copy-code-btn" onclick="copyCodeBlock(this)">Copy</button> </div> <pre><code>${safeCode}</code></pre> </div>);
-return __CODE_BLOCK_${idx}__;
-});
-text = text.replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">");
-// Block math $$...$$
-text = text.replace(/$$([\s\S]*?)$$/g, (_, m) => {
-return <div class="math-block">${cleanMathExpression(m)}</div>;
-});
-// Inline math $...$
-text = text.replace(/$([^$\n]+)$/g, (_, m) => {
-return <span class="math-inline">${cleanMathExpression(m)}</span>;
-});
-// Inline code & bold
-text = text.replace(/([^]+)`/g, '$1');
-text = text.replace(/**([^*]+)**/g, "$1");
-// Paragraphs & line breaks
-text = text
-.split(/\n{2,}/)
-.map(p => <p>${p.replace(/\n/g, "<br>")}</p>)
-.join("");
-codeBlocks.forEach((block, i) => {
-text = text.replace(__CODE_BLOCK_${i}__, block);
-});
-return text;
-}
-window.copyCodeBlock = function(btn) {
-const code = btn.closest(".code-wrap").querySelector("code").innerText;
-navigator.clipboard.writeText(code);
-btn.textContent = "Copied!";
-setTimeout(() => (btn.textContent = "Copy"), 1500);
-};
-function renderSidebar() {
-historyList.innerHTML = "";
-sessions.forEach(s => {
-const item = document.createElement("div");
-item.className = "hist-item" + (s.id === activeId ? " active" : "");
-item.innerHTML = <span class="hist-title">${s.title.replace(/</g, "&lt;")}</span> <button class="del-btn" title="Delete">×</button>;
-item.addEventListener("click", (e) => {
-if (e.target.classList.contains("del-btn")) {
-sessions = sessions.filter(x => x.id !== s.id);
-if (!sessions.length) createSession();
-else if (activeId === s.id) activeId = sessions[0].id;
-saveSessions();
-renderSidebar();
-renderMessages();
-return;
-}
-activeId = s.id;
-sidebar.classList.remove("open");
-renderSidebar();
-renderMessages();
-});
-historyList.appendChild(item);
-});
-}
-function appendBubble(text, role) {
-const div = document.createElement("div");
-div.className = msg ${role};
-if (role === "ai") div.innerHTML = formatRichText(text);
-else div.textContent = text;
-chatInner.appendChild(div);
-chatScroll.scrollTop = chatScroll.scrollHeight;
-return div;
-}
-function renderMessages() {
-chatInner.innerHTML = "";
-const session = getActiveSession();
-if (!session || !session.history.length) {
-appendBubble("System online. Ask anything—math, lightweight code, or sharp analysis. No filler.", "ai");
-return;
-}
-session.history.forEach(m => {
-appendBubble(m.parts[0].text, m.role === "user" ? "user" : "ai");
-});
-}
-// Auto-resize textarea
-promptInput.addEventListener("input", () => {
-promptInput.style.height = "48px";
-promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + "px";
-});
-promptInput.addEventListener("keydown", (e) => {
-if (e.key === "Enter" && !e.shiftKey) {
-e.preventDefault();
-chatForm.requestSubmit();
-}
-});
-document.getElementById("newChatBtn").addEventListener("click", () => {
-createSession();
-sidebar.classList.remove("open");
-});
-document.getElementById("menuToggle").addEventListener("click", () => {
-sidebar.classList.toggle("open");
-});
-document.getElementById("personas").addEventListener("click", (e) => {
-if (!e.target.classList.contains("persona-btn")) return;
-document.querySelectorAll(".persona-btn").forEach(b => b.classList.remove("active"));
-e.target.classList.add("active");
-currentMode = e.target.dataset.mode;
-});
-chatForm.addEventListener("submit", async (e) => {
-e.preventDefault();
-const text = promptInput.value.trim();
-if (!text) return;
-const session = getActiveSession();
-if (!session.history.length) {
-session.title = text.slice(0, 32) + (text.length > 32 ? "..." : "");
-renderSidebar();
-}
-promptInput.value = "";
-promptInput.style.height = "48px";
-appendBubble(text, "user");
-session.history.push({ role: "user", parts: [{ text }] });
-saveSessions();
-sendBtn.disabled = true;
-const thinking = appendBubble("Thinking...", "ai");
-try {
-const res = await fetch("/api/chat", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-contents: session.history,
-mode: currentMode
-})
-});
-const data = await res.json();
-if (!res.ok) throw new Error(data.error || "Request failed");
-thinking.innerHTML = formatRichText(data.reply);
-session.history.push({ role: "model", parts: [{ text: data.reply }] });
-saveSessions();
-} catch (err) {
-thinking.textContent = "Error: " + err.message;
-session.history.pop();
-saveSessions();
-} finally {
-sendBtn.disabled = false;
-chatScroll.scrollTop = chatScroll.scrollHeight;
-promptInput.focus();
-}
-});
-if (!sessions.length) createSession();
-else {
-activeId = sessions[0].id;
-renderSidebar();
-renderMessages();
-}
+      .math-sqrt-body {
+        border-top: 1px solid rgba(165, 243, 252, 0.72);
+        padding: 0 3px;
+        line-height: 1.25;
+      }
+
+      .math-expr sup,
+      .math-inline sup {
+        font-size: 0.7em;
+        line-height: 0;
+        vertical-align: super;
+      }
+
+      .math-expr sub,
+      .math-inline sub {
+        font-size: 0.7em;
+        line-height: 0;
+        vertical-align: sub;
+      }
+
+      /* Typing indicator */
+      .typing-bubble {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-cyan-soft);
+      }
+
+      .typing-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .typing-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--accent-cyan);
+        opacity: 0.3;
+        animation: pulseWave 1.15s infinite ease-in-out;
+      }
+
+      .typing-dots span:nth-child(2) {
+        animation-delay: 0.18s;
+      }
+
+      .typing-dots span:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+
+      @keyframes pulseWave {
+        0%, 80%, 100% {
+          opacity: 0.25;
+          transform: scale(0.85);
+        }
+        40% {
+          opacity: 1;
+          transform: scale(1.15);
+        }
+      }
+
+      .typing-text {
+        font-size: 12px;
+        color: var(--text-secondary);
+        letter-spacing: 0.04em;
+      }
+
+      /* Bottom composer */
+      .composer-dock {
+        flex-shrink: 0;
+        width: 100%;
+        background: linear-gradient(180deg, rgba(5, 7, 10, 0.72), var(--bg-void) 34%);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .composer-inner {
+        width: 100%;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 12px 24px 16px;
+      }
+
+      .composer-form {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        padding: 8px 8px 8px 14px;
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+      }
+
+      .composer-form:focus-within {
+        border-color: var(--border-cyan);
+        box-shadow: 0 0 22px rgba(34, 211, 238, 0.12);
+      }
+
+      .composer-input {
+        flex: 1;
+        min-width: 0;
+        min-height: 26px;
+        max-height: 180px;
+        padding: 6px 0;
+        border: none;
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 15px;
+        line-height: 1.5;
+        resize: none;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(34, 211, 238, 0.25) transparent;
+      }
+
+      .composer-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .composer-input:focus {
+        outline: none;
+      }
+
+      .send-btn {
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #22d3ee, #06b6d4);
+        color: #03131a;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: 0 0 18px var(--accent-cyan-glow);
+        transition: transform 150ms var(--ease), box-shadow 150ms var(--ease), opacity 150ms var(--ease), filter 150ms var(--ease);
+      }
+
+      .send-btn:hover:not(:disabled) {
+        filter: brightness(1.08);
+        box-shadow: 0 0 26px rgba(34, 211, 238, 0.42);
+        transform: translateY(-1px);
+      }
+
+      .send-btn:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .send-btn:disabled {
+        opacity: 0.36;
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+
+      .composer-hint {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 11px;
+        color: var(--text-muted);
+        padding: 0 4px;
+      }
+
+      .composer-mode-indicator {
+        white-space: nowrap;
+        color: var(--text-secondary);
+      }
+
+      /* Mobile responsive */
+      @media (max-width: 860px) {
+        .sidebar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          bottom: 0;
+          margin-left: 0 !important;
+          transform: translateX(-100%);
+          box-shadow: 0 0 40px rgba(0, 0, 0, 0.72);
+        }
+
+        .app-shell.mobile-sidebar-open .sidebar {
+          transform: translateX(0);
+        }
+
+        .mobile-close-btn {
+          display: inline-flex;
+        }
+
+        .topbar {
+          padding: 8px 12px;
+          flex-wrap: wrap;
+          gap: 8px;
+          min-height: 0;
+        }
+
+        .topbar-left {
+          flex: 1;
+          min-width: 0;
+        }
+
+        .mode-switcher {
+          width: 100%;
+          justify-content: flex-start;
+        }
+
+        .mode-pill {
+          flex: 1 0 auto;
+          text-align: center;
+          padding: 6px 10px;
+          min-height: 32px;
+        }
+
+        .chat-inner {
+          padding: 20px 14px 28px;
+          gap: 18px;
+        }
+
+        .starter-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .message-row.user .message-bubble {
+          max-width: 92%;
+        }
+
+        .message-row.model .message-bubble {
+          padding: 15px 14px;
+        }
+
+        .composer-inner {
+          padding: 10px 12px 12px;
+        }
+
+        .composer-hint {
+          font-size: 10px;
+        }
+
+        .icon-btn {
+          width: 38px;
+          height: 38px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Chat sessions">
+        <div class="sidebar-header">
+          <div class="brand-mark">
+            <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 2.5L20.5 7.4V16.6L12 21.5L3.5 16.6V7.4L12 2.5Z"
+                stroke="#22d3ee"
+                stroke-width="1.6"
+              />
+              <path
+                d="M12 7L16.5 9.6V14.4L12 17L7.5 14.4V9.6L12 7Z"
+                fill="rgba(34,211,238,0.18)"
+                stroke="#67e8f9"
+                stroke-width="1.2"
+              />
+              <circle cx="12" cy="12" r="1.5" fill="#cffafe" />
+            </svg>
+            <span>QNTM</span>
+          </div>
+          <button
+            type="button"
+            class="icon-btn mobile-close-btn"
+            id="mobileCloseBtn"
+            aria-label="Close sidebar"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-action">
+          <button type="button" class="new-session-btn" id="newSessionBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>New Session</span>
+          </button>
+        </div>
+
+        <div class="sidebar-section-label">Sessions</div>
+        <div class="session-list" id="sessionList" role="list"></div>
+
+        <div class="sidebar-footer">
+          <span class="sidebar-count" id="sessionCount">0 saved</span>
+          <button type="button" class="clear-btn" id="clearAllBtn">Clear All</button>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              class="icon-btn"
+              id="sidebarToggleBtn"
+              aria-label="Toggle sidebar"
+              title="Toggle sidebar"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M9 4v16" />
+              </svg>
+            </button>
+            <h1 class="app-title">QNTM // HIGH-SIGNAL AI</h1>
+          </div>
+
+          <div class="mode-switcher" id="modeSwitcher" role="tablist" aria-label="Persona mode">
+            <button type="button" class="mode-pill active" role="tab" aria-selected="true" data-mode="HIGH-SIGNAL">
+              HIGH-SIGNAL
+            </button>
+            <button type="button" class="mode-pill" role="tab" aria-selected="false" data-mode="LIGHTWEIGHT CODER">
+              LIGHTWEIGHT CODER
+            </button>
+            <button type="button" class="mode-pill" role="tab" aria-selected="false" data-mode="WITTY / ROAST">
+              WITTY / ROAST
+            </button>
+          </div>
+        </header>
+
+        <section class="chat-scroll" id="chatScroll" aria-label="Conversation">
+          <div class="chat-inner" id="chatMessages"></div>
+        </section>
+
+        <footer class="composer-dock">
+          <div class="composer-inner">
+            <form class="composer-form" id="composerForm">
+              <textarea
+                id="messageInput"
+                class="composer-input"
+                rows="1"
+                placeholder="Ask a high-signal question, request code, or derive an equation..."
+                aria-label="Message input"
+              ></textarea>
+              <button type="submit" class="send-btn" id="sendBtn" disabled>
+                <span>SEND</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 2L11 13" />
+                  <path d="M22 2L15 22L11 13L2 9L22 2Z" />
+                </svg>
+              </button>
+            </form>
+            <div class="composer-hint">
+              <span>Enter to send · Shift+Enter for new line</span>
+              <span class="composer-mode-indicator" id="modeIndicator">Mode: HIGH-SIGNAL</span>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var STORAGE_SESSIONS_KEY = 'qntm_sessions_v1';
+        var STORAGE_ACTIVE_KEY = 'qntm_active_session_v1';
+        var STORAGE_MODE_KEY = 'qntm_mode_v1';
+        var VALID_MODES = ['HIGH-SIGNAL', 'LIGHTWEIGHT CODER', 'WITTY / ROAST'];
+
+        var MODE_DESCRIPTIONS = {
+          'HIGH-SIGNAL': 'Precision answers stripped of fluff. Built for deep technical reasoning, crisp derivations, and fast clarity.',
+          'LIGHTWEIGHT CODER': 'Minimal, idiomatic, production-ready code with sharp complexity notes and zero bloat.',
+          'WITTY / ROAST': 'Dry wit, smart sarcasm, and brutally honest engineering takes — backed by genuinely accurate answers.'
+        };
+
+        var STARTER_PROMPTS = [
+          {
+            label: 'Math & Derivation',
+            text: 'Derive the quadratic formula step by step using clean LaTeX math, then summarize the discriminant cases.'
+          },
+          {
+            label: 'Lightweight Code',
+            text: 'Write a minimal TypeScript LRU cache with O(1) get/put and explain the exact space/time complexity.'
+          },
+          {
+            label: 'Systems Critique',
+            text: 'When should a team skip microservices for a modular monolith? Give the hard trade-offs.'
+          }
+        ];
+
+        var state = {
+          sessions: [],
+          activeSessionId: null,
+          selectedMode: 'HIGH-SIGNAL',
+          isLoading: false,
+          pendingSessionId: null,
+          lastFailedSessionId: null,
+          lastError: null,
+          clearConfirmTimer: null,
+          clearConfirming: false,
+          copyStore: Object.create(null)
+        };
+
+        // DOM references
+        var appShell = document.getElementById('appShell');
+        var sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        var sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+        var mobileCloseBtn = document.getElementById('mobileCloseBtn');
+        var newSessionBtn = document.getElementById('newSessionBtn');
+        var sessionList = document.getElementById('sessionList');
+        var sessionCount = document.getElementById('sessionCount');
+        var clearAllBtn = document.getElementById('clearAllBtn');
+        var modeSwitcher = document.getElementById('modeSwitcher');
+        var modeIndicator = document.getElementById('modeIndicator');
+        var chatScroll = document.getElementById('chatScroll');
+        var chatMessages = document.getElementById('chatMessages');
+        var composerForm = document.getElementById('composerForm');
+        var messageInput = document.getElementById('messageInput');
+        var sendBtn = document.getElementById('sendBtn');
+
+        function generateId() {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+          }
+          return 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+        }
+
+        function isMobile() {
+          return window.innerWidth <= 860;
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function safeUrl(raw) {
+          var trimmed = String(raw || '').trim();
+          if (/^https?:\/\//i.test(trimmed)) {
+            return trimmed;
+          }
+          return '';
+        }
+
+        // ---------- Storage ----------
+        function loadState() {
+          try {
+            var savedMode = localStorage.getItem(STORAGE_MODE_KEY);
+            if (savedMode && VALID_MODES.indexOf(savedMode) !== -1) {
+              state.selectedMode = savedMode;
+            }
+          } catch (_) {}
+
+          try {
+            var rawSessions = localStorage.getItem(STORAGE_SESSIONS_KEY);
+            if (rawSessions) {
+              var parsed = JSON.parse(rawSessions);
+              if (Array.isArray(parsed)) {
+                state.sessions = parsed.filter(function (s) {
+                  return s && typeof s.id === 'string' && Array.isArray(s.messages);
+                }).map(function (s) {
+                  return {
+                    id: s.id,
+                    title: typeof s.title === 'string' && s.title.trim() ? s.title : 'New Session',
+                    mode: VALID_MODES.indexOf(s.mode) !== -1 ? s.mode : state.selectedMode,
+                    updatedAt: typeof s.updatedAt === 'number' ? s.updatedAt : Date.now(),
+                    messages: s.messages.filter(function (m) {
+                      return (
+                        m &&
+                        (m.role === 'user' || m.role === 'model') &&
+                        Array.isArray(m.parts) &&
+                        m.parts.length > 0 &&
+                        typeof m.parts[0].text === 'string'
+                      );
+                    }).map(function (m) {
+                      return {
+                        role: m.role,
+                        parts: [{ text: m.parts[0].text }],
+                        mode: VALID_MODES.indexOf(m.mode) !== -1 ? m.mode : undefined
+                      };
+                    })
+                  };
+                });
+              }
+            }
+          } catch (_) {
+            state.sessions = [];
+          }
+
+          try {
+            var activeId = localStorage.getItem(STORAGE_ACTIVE_KEY);
+            if (activeId && findSession(activeId)) {
+              state.activeSessionId = activeId;
+            }
+          } catch (_) {}
+
+          if (state.sessions.length === 0) {
+            createSession(false);
+          } else if (!state.activeSessionId) {
+            state.activeSessionId = state.sessions[0].id;
+          }
+        }
+
+        function persistState() {
+          try {
+            localStorage.setItem(STORAGE_SESSIONS_KEY, JSON.stringify(state.sessions));
+            if (state.activeSessionId) {
+              localStorage.setItem(STORAGE_ACTIVE_KEY, state.activeSessionId);
+            }
+            localStorage.setItem(STORAGE_MODE_KEY, state.selectedMode);
+          } catch (_) {}
+        }
+
+        function findSession(id) {
+          for (var i = 0; i < state.sessions.length; i++) {
+            if (state.sessions[i].id === id) return state.sessions[i];
+          }
+          return null;
+        }
+
+        function getActiveSession() {
+          var s = findSession(state.activeSessionId);
+          if (!s) {
+            return createSession(false);
+          }
+          return s;
+        }
+
+        function createSession(shouldRender) {
+          var session = {
+            id: generateId(),
+            title: 'New Session',
+            mode: state.selectedMode,
+            updatedAt: Date.now(),
+            messages: []
+          };
+          state.sessions.unshift(session);
+          state.activeSessionId = session.id;
+          state.lastError = null;
+          state.lastFailedSessionId = null;
+          persistState();
+          if (shouldRender !== false) {
+            renderSidebar();
+            renderMessages();
+            focusComposer();
+            closeMobileSidebar();
+          }
+          return session;
+        }
+
+        function deleteSession(id) {
+          var idx = -1;
+          for (var i = 0; i < state.sessions.length; i++) {
+            if (state.sessions[i].id === id) {
+              idx = i;
+              break;
+            }
+          }
+          if (idx === -1) return;
+
+          state.sessions.splice(idx, 1);
+          if (state.lastFailedSessionId === id) {
+            state.lastFailedSessionId = null;
+            state.lastError = null;
+          }
+          if (state.sessions.length === 0) {
+            createSession(false);
+          } else if (state.activeSessionId === id) {
+            state.activeSessionId = state.sessions[Math.min(idx, state.sessions.length - 1)].id;
+          }
+          persistState();
+          renderSidebar();
+          renderMessages();
+        }
+
+        function autoTitle(text) {
+          var cleaned = String(text || '')
+            .replace(/\s+/g, ' ')
+            .replace(/[`$#*]/g, '')
+            .trim();
+          if (!cleaned) return 'New Session';
+          return cleaned.length > 42 ? cleaned.slice(0, 42).trim() + '...' : cleaned;
+        }
+
+        function formatRelativeTime(ts) {
+          var diffSec = Math.floor((Date.now() - ts) / 1000);
+          if (diffSec < 60) return 'now';
+          var diffMin = Math.floor(diffSec / 60);
+          if (diffMin < 60) return diffMin + 'm';
+          var diffHr = Math.floor(diffMin / 60);
+          if (diffHr < 24) return diffHr + 'h';
+          var diffDay = Math.floor(diffHr / 24);
+          return diffDay + 'd';
+        }
+
+        // ---------- Sidebar Drawer ----------
+        function closeMobileSidebar() {
+          appShell.classList.remove('mobile-sidebar-open');
+          sidebarBackdrop.classList.remove('visible');
+        }
+
+        function toggleSidebar() {
+          if (isMobile()) {
+            var opening = !appShell.classList.contains('mobile-sidebar-open');
+            appShell.classList.toggle('mobile-sidebar-open', opening);
+            sidebarBackdrop.classList.toggle('visible', opening);
+          } else {
+            appShell.classList.toggle('sidebar-collapsed');
+          }
+        }
+
+        // ---------- Syntax Highlighter (XSS-safe: runs on escaped code) ----------
+        function highlightCode(rawCode, lang) {
+          var escaped = escapeHtml(rawCode);
+          var lower = String(lang || '').toLowerCase();
+          if (!lower || lower === 'text' || lower === 'txt' || lower === 'plain' || lower === 'markdown' || lower === 'md') {
+            return escaped;
+          }
+
+          var placeholders = [];
+          function stash(html) {
+            var token = '\u0001H' + placeholders.length + '\u0001';
+            placeholders.push(html);
+            return token;
+          }
+
+          // Comments first (JS/TS/C/Java/Go/Rust/CSS/Python/Shell/SQL)
+          escaped = escaped.replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)/g, function (m) {
+            return stash('<span class="tok-cmt">' + m + '</span>');
+          });
+          if (lower === 'python' || lower === 'py' || lower === 'bash' || lower === 'sh' || lower === 'yaml' || lower === 'yml' || lower === 'ruby') {
+            escaped = escaped.replace(/(^|\s)(#[^\n]*)/gm, function (m, pre, cmt) {
+              return pre + stash('<span class="tok-cmt">' + cmt + '</span>');
+            });
+          }
+
+          // Strings (double, single, backtick — noting escaped quotes are &#39; and &quot;)
+          escaped = escaped.replace(/(&quot;(?:\\.|(?!&quot;)[^\\\n])*&quot;|&#39;(?:\\.|(?!&#39;)[^\\\n])*&#39;|`(?:\\.|[^`\\])*`)/g, function (m) {
+            return stash('<span class="tok-str">' + m + '</span>');
+          });
+
+          // Numbers (stashed so keyword pass never touches HTML attributes)
+          escaped = escaped.replace(/\b(\d+(?:\.\d+)?(?:e[+-]?\d+)?)\b/gi, function (m) {
+            return stash('<span class="tok-num">' + m + '</span>');
+          });
+
+          // Keywords (stashed cleanly before restore)
+          var kwPattern = /\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|class|extends|implements|interface|type|enum|import|export|from|default|new|async|await|try|catch|finally|throw|typeof|instanceof|in|of|true|false|null|undefined|void|this|super|def|lambda|elif|pass|with|as|yield|None|True|False|fn|pub|mut|impl|struct|match|go|defer|select|chan|func|package|public|private|protected|static|readonly|SELECT|FROM|WHERE|INSERT|INTO|UPDATE|DELETE|JOIN|CREATE|TABLE|AND|OR|NOT)\b/g;
+          escaped = escaped.replace(kwPattern, function (m) {
+            return stash('<span class="tok-kw">' + m + '</span>');
+          });
+
+          // Restore all stashed tokens
+          escaped = escaped.replace(/\u0001H(\d+)\u0001/g, function (_m, idx) {
+            return placeholders[Number(idx)];
+          });
+
+          return escaped;
+        }
+
+        // ---------- Clean LaTeX / Math Formatter ----------
+        var LATEX_SYMBOLS = [
+          ['\\leftrightarrow', '↔'],
+          ['\\Leftrightarrow', '⇔'],
+          ['\\longrightarrow', '⟶'],
+          ['\\Longrightarrow', '⟹'],
+          ['\\rightarrow', '→'],
+          ['\\Rightarrow', '⇒'],
+          ['\\leftarrow', '←'],
+          ['\\Leftarrow', '⇐'],
+          ['\\subseteq', '⊆'],
+          ['\\supseteq', '⊇'],
+          ['\\emptyset', '∅'],
+          ['\\varnothing', '∅'],
+          ['\\epsilon', 'ε'],
+          ['\\varepsilon', 'ε'],
+          ['\\Lambda', 'Λ'],
+          ['\\lambda', 'λ'],
+          ['\\partial', '∂'],
+          ['\\approx', '≈'],
+          ['\\propto', '∝'],
+          ['\\degree', '°'],
+          ['\\forall', '∀'],
+          ['\\exists', '∃'],
+          ['\\notin', '∉'],
+          ['\\subset', '⊂'],
+          ['\\supset', '⊃'],
+          ['\\infty', '∞'],
+          ['\\equiv', '≡'],
+          ['\\times', '×'],
+          ['\\nabla', '∇'],
+          ['\\alpha', 'α'],
+          ['\\gamma', 'γ'],
+          ['\\Gamma', 'Γ'],
+          ['\\delta', 'δ'],
+          ['\\Delta', 'Δ'],
+          ['\\theta', 'θ'],
+          ['\\Theta', 'Θ'],
+          ['\\kappa', 'κ'],
+          ['\\sigma', 'σ'],
+          ['\\Sigma', 'Σ'],
+          ['\\omega', 'ω'],
+          ['\\Omega', 'Ω'],
+          ['\\varphi', 'φ'],
+          ['\\cdots', '⋯'],
+          ['\\ldots', '…'],
+          ['\\vdots', '⋮'],
+          ['\\ddots', '⋱'],
+          ['\\cdot', '·'],
+          ['\\beta', 'β'],
+          ['\\zeta', 'ζ'],
+          ['\\iota', 'ι'],
+          ['\\dots', '…'],
+          ['\\prod', '∏'],
+          ['\\quad', ' '],
+          ['\\qquad', '  '],
+          ['\\perp', '⊥'],
+          ['\\cong', '≅'],
+          ['\\circ', '°'],
+          ['\\div', '÷'],
+          ['\\pm', '±'],
+          ['\\mp', '∓'],
+          ['\\pi', 'π'],
+          ['\\Pi', 'Π'],
+          ['\\leq', '≤'],
+          ['\\geq', '≥'],
+          ['\\neq', '≠'],
+          ['\\sum', '∑'],
+          ['\\int', '∫'],
+          ['\\cup', '∪'],
+          ['\\cap', '∩'],
+          ['\\phi', 'φ'],
+          ['\\Phi', 'Φ'],
+          ['\\psi', 'ψ'],
+          ['\\Psi', 'Ψ'],
+          ['\\rho', 'ρ'],
+          ['\\tau', 'τ'],
+          ['\\eta', 'η'],
+          ['\\chi', 'χ'],
+          ['\\mu', 'μ'],
+          ['\\nu', 'ν'],
+          ['\\xi', 'ξ'],
+          ['\\Xi', 'Ξ'],
+          ['\\le', '≤'],
+          ['\\ge', '≥'],
+          ['\\ne', '≠'],
+          ['\\in', '∈'],
+          ['\\to', '→'],
+          ['\\sin', 'sin'],
+          ['\\cos', 'cos'],
+          ['\\tan', 'tan'],
+          ['\\sec', 'sec'],
+          ['\\csc', 'csc'],
+          ['\\cot', 'cot'],
+          ['\\log', 'log'],
+          ['\\ln', 'ln'],
+          ['\\exp', 'exp'],
+          ['\\lim', 'lim'],
+          ['\\max', 'max'],
+          ['\\min', 'min'],
+          ['\\det', 'det'],
+          ['\\mod', 'mod'],
+          ['\\bmod', 'mod'],
+          ['\\pmod', 'mod'],
+          ['\\big', ''],
+          ['\\Big', ''],
+          ['\\left', ''],
+          ['\\right', '']
+        ];
+
+        function readBraced(str, startIdx) {
+          var i = startIdx;
+          while (i < str.length && str[i] === ' ') i++;
+          if (i >= str.length) return { content: '', nextIdx: i };
+          if (str[i] !== '{') {
+            return { content: str[i], nextIdx: i + 1 };
+          }
+          var depth = 0;
+          var begin = i + 1;
+          while (i < str.length) {
+            if (str[i] === '\\' && i + 1 < str.length) {
+              i += 2;
+              continue;
+            }
+            if (str[i] === '{') depth++;
+            else if (str[i] === '}') {
+              depth--;
+              if (depth === 0) {
+                return { content: str.slice(begin, i), nextIdx: i + 1 };
+              }
+            }
+            i++;
+          }
+          return { content: str.slice(begin), nextIdx: str.length };
+        }
+
+        function convertLatexNode(raw, isBlock) {
+          var out = '';
+          var i = 0;
+
+          while (i < raw.length) {
+            // Line break inside display math
+            if (raw[i] === '\\' && raw[i + 1] === '\\') {
+              out += isBlock ? '<br />' : ' ; ';
+              i += 2;
+              continue;
+            }
+
+            // Commands starting with backslash
+            if (raw[i] === '\\') {
+              // Escaped spaces or punctuation
+              var nextCh = raw[i + 1];
+              if (nextCh === ',' || nextCh === ';' || nextCh === ':' || nextCh === ' ') {
+                out += ' ';
+                i += 2;
+                continue;
+              }
+              if (nextCh === '!') {
+                i += 2;
+                continue;
+              }
+              if (nextCh === '{' || nextCh === '}' || nextCh === '%' || nextCh === '$' || nextCh === '_') {
+                out += escapeHtml(nextCh);
+                i += 2;
+                continue;
+              }
+
+              // \frac{a}{b} or \dfrac{a}{b} or \tfrac{a}{b}
+              var fracMatch = raw.slice(i).match(/^\\(d|t)?frac(?![a-zA-Z])/);
+              if (fracMatch) {
+                var afterFrac = i + fracMatch[0].length;
+                var num = readBraced(raw, afterFrac);
+                var den = readBraced(raw, num.nextIdx);
+                var numHtml = convertLatexNode(num.content, isBlock);
+                var denHtml = convertLatexNode(den.content, isBlock);
+                if (isBlock) {
+                  out += '<span class="math-frac"><span class="math-frac-num">' + numHtml + '</span><span class="math-frac-den">' + denHtml + '</span></span>';
+                } else {
+                  out += '<span class="math-frac"><span class="math-frac-num">' + numHtml + '</span><span class="math-frac-den">' + denHtml + '</span></span>';
+                }
+                i = den.nextIdx;
+                continue;
+              }
+
+              // \sqrt[n]{x} or \sqrt{x}
+              var sqrtMatch = raw.slice(i).match(/^\\sqrt(?![a-zA-Z])/);
+              if (sqrtMatch) {
+                var pos = i + sqrtMatch[0].length;
+                var rootPrefix = '';
+                while (pos < raw.length && raw[pos] === ' ') pos++;
+                if (raw[pos] === '[') {
+                  var closeBracket = raw.indexOf(']', pos + 1);
+                  if (closeBracket !== -1) {
+                    rootPrefix = '<sup>' + convertLatexNode(raw.slice(pos + 1, closeBracket), false) + '</sup>';
+                    pos = closeBracket + 1;
+                  }
+                }
+                var rad = readBraced(raw, pos);
+                var radHtml = convertLatexNode(rad.content, isBlock);
+                out += rootPrefix + '<span class="math-sqrt"><span class="math-sqrt-sym">√</span><span class="math-sqrt-body">' + radHtml + '</span></span>';
+                i = rad.nextIdx;
+                continue;
+              }
+
+              // Formatting wrappers: strip braces cleanly
+              var wrapMatch = raw.slice(i).match(/^\\(text|textbf|textit|mathrm|mathbf|mathit|mathbb|mathcal|operatorname)(?![a-zA-Z])/);
+              if (wrapMatch) {
+                var wrapped = readBraced(raw, i + wrapMatch[0].length);
+                out += convertLatexNode(wrapped.content, isBlock);
+                i = wrapped.nextIdx;
+                continue;
+              }
+
+              // Known symbol table
+              var matchedSym = false;
+              for (var sIdx = 0; sIdx < LATEX_SYMBOLS.length; sIdx++) {
+                var symKey = LATEX_SYMBOLS[sIdx][0];
+                if (raw.startsWith(symKey, i)) {
+                  var afterSym = raw[i + symKey.length];
+                  if (!afterSym || !/[a-zA-Z]/.test(afterSym)) {
+                    out += LATEX_SYMBOLS[sIdx][1];
+                    i += symKey.length;
+                    matchedSym = true;
+                    break;
+                  }
+                }
+              }
+              if (matchedSym) continue;
+
+              // Unknown command: drop backslash if purely alphabetic word so UI stays clean
+              var cmdMatch = raw.slice(i).match(/^\\([a-zA-Z]+)/);
+              if (cmdMatch) {
+                out += escapeHtml(cmdMatch[1]);
+                i += cmdMatch[0].length;
+                continue;
+              }
+
+              i++;
+              continue;
+            }
+
+            // Superscript ^
+            if (raw[i] === '^') {
+              var sup = readBraced(raw, i + 1);
+              out += '<sup>' + convertLatexNode(sup.content, false) + '</sup>';
+              i = sup.nextIdx;
+              continue;
+            }
+
+            // Subscript _
+            if (raw[i] === '_') {
+              var sub = readBraced(raw, i + 1);
+              out += '<sub>' + convertLatexNode(sub.content, false) + '</sub>';
+              i = sub.nextIdx;
+              continue;
+            }
+
+            // Strip raw grouping braces {}
+            if (raw[i] === '{' || raw[i] === '}') {
+              i++;
+              continue;
+            }
+
+            // Minus sign looks sharper with proper Unicode minus when between spaces/digits
+            if (raw[i] === '-') {
+              out += '−';
+              i++;
+              continue;
+            }
+
+            out += escapeHtml(raw[i]);
+            i++;
+          }
+
+          return out;
+        }
+
+        function renderMath(expr, isBlock) {
+          var trimmed = String(expr || '').trim();
+          var rendered = convertLatexNode(trimmed, isBlock);
+          if (isBlock) {
+            return '<div class="math-card"><span class="math-expr">' + rendered + '</span></div>';
+          }
+          return '<span class="math-inline">' + rendered + '</span>';
+        }
+
+        // ---------- Markdown Formatter ----------
+        function formatMarkdown(rawText) {
+          var text = String(rawText || '').replace(/\r\n/g, '\n');
+          var blocks = [];
+          var inlines = [];
+
+          function stashBlock(html) {
+            var token = '\u0000B' + blocks.length + '\u0000';
+            blocks.push(html);
+            return '\n\n' + token + '\n\n';
+          }
+
+          function stashInline(html) {
+            var token = '\u0000I' + inlines.length + '\u0000';
+            inlines.push(html);
+            return token;
+          }
+
+          // 1. Extract fenced triple-backtick code blocks
+          text = text.replace(/```([a-zA-Z0-9_+#.-]*)[ \t]*\n([\s\S]*?)```/g, function (_m, lang, code) {
+            var copyId = generateId();
+            var cleanCode = code.replace(/\n$/, '');
+            state.copyStore[copyId] = cleanCode;
+            var displayLang = lang ? escapeHtml(lang) : 'code';
+            var highlighted = highlightCode(cleanCode, lang);
+            return stashBlock(
+              '<div class="code-card">' +
+                '<div class="code-header">' +
+                  '<span class="code-lang">' + displayLang + '</span>' +
+                  '<button type="button" class="copy-btn" data-copy-id="' + escapeHtml(copyId) + '">Copy</button>' +
+                '</div>' +
+                '<pre><code>' + highlighted + '</code></pre>' +
+              '</div>'
+            );
+          });
+
+          // 2. Extract block math ($$...$$ and \[...\])
+          text = text.replace(/\$\$([\s\S]+?)\$\$/g, function (_m, expr) {
+            return stashBlock(renderMath(expr, true));
+          });
+          text = text.replace(/\\\[([\s\S]+?)\\\]/g, function (_m, expr) {
+            return stashBlock(renderMath(expr, true));
+          });
+
+          // 3. Extract inline code (`...`)
+          text = text.replace(/`([^`\n]+)`/g, function (_m, code) {
+            return stashInline('<code class="inline-code">' + escapeHtml(code) + '</code>');
+          });
+
+          // 4. Extract inline math ($...$ and \(...\))
+          text = text.replace(/\\\(([\s\S]+?)\\\)/g, function (_m, expr) {
+            return stashInline(renderMath(expr, false));
+          });
+          text = text.replace(/(^|[^\\$])\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?!\d)/g, function (_m, pre, expr) {
+            return pre + stashInline(renderMath(expr, false));
+          });
+
+          // 5. Escape all remaining prose HTML safely
+          text = escapeHtml(text);
+
+          // 6. Inline markdown formatter (runs on already-escaped prose)
+          function formatInline(line) {
+            var out = line;
+            // Safe links [text](url)
+            out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (match, label, url) {
+              var decodedUrl = url.replace(/&amp;/g, '&');
+              var valid = safeUrl(decodedUrl);
+              if (!valid) return label;
+              return '<a href="' + escapeHtml(valid) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+            });
+            // Bold **text** or __text__
+            out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            out = out.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+            // Strikethrough ~~text~~
+            out = out.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+            // Italic *text*
+            out = out.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+            return out;
+          }
+
+          // 7. Block parsing
+          var lines = text.split('\n');
+          var htmlParts = [];
+          var i = 0;
+
+          while (i < lines.length) {
+            var line = lines[i];
+            var trimmed = line.trim();
+
+            if (!trimmed) {
+              i++;
+              continue;
+            }
+
+            // Stashed block placeholder
+            var blockMatch = trimmed.match(/^\u0000B(\d+)\u0000$/);
+            if (blockMatch) {
+              htmlParts.push(blocks[Number(blockMatch[1])]);
+              i++;
+              continue;
+            }
+
+            // Horizontal rule
+            if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+              htmlParts.push('<hr />');
+              i++;
+              continue;
+            }
+
+            // Heading (# to ####)
+            var headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+            if (headingMatch) {
+              var level = headingMatch[1].length;
+              htmlParts.push('<h' + level + '>' + formatInline(headingMatch[2]) + '</h' + level + '>');
+              i++;
+              continue;
+            }
+
+            // Blockquote
+            if (/^&gt;\s?/.test(trimmed)) {
+              var quoteLines = [];
+              while (i < lines.length && /^&gt;\s?/.test(lines[i].trim())) {
+                quoteLines.push(lines[i].trim().replace(/^&gt;\s?/, ''));
+                i++;
+              }
+              htmlParts.push('<blockquote>' + quoteLines.map(formatInline).join('<br />') + '</blockquote>');
+              continue;
+            }
+
+            // Unordered list
+            if (/^[-*+]\s+/.test(trimmed)) {
+              var ulItems = [];
+              while (i < lines.length && /^[-*+]\s+/.test(lines[i].trim())) {
+                ulItems.push('<li>' + formatInline(lines[i].trim().replace(/^[-*+]\s+/, '')) + '</li>');
+                i++;
+              }
+              htmlParts.push('<ul>' + ulItems.join('') + '</ul>');
+              continue;
+            }
+
+            // Ordered list
+            if (/^\d+\.\s+/.test(trimmed)) {
+              var olItems = [];
+              while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+                olItems.push('<li>' + formatInline(lines[i].trim().replace(/^\d+\.\s+/, '')) + '</li>');
+                i++;
+              }
+              htmlParts.push('<ol>' + olItems.join('') + '</ol>');
+              continue;
+            }
+
+            // Paragraph
+            var paraLines = [];
+            while (
+              i < lines.length &&
+              lines[i].trim() !== '' &&
+              !/^\u0000B\d+\u0000$/.test(lines[i].trim()) &&
+              !/^(#{1,4})\s+/.test(lines[i].trim()) &&
+              !/^[-*+]\s+/.test(lines[i].trim()) &&
+              !/^\d+\.\s+/.test(lines[i].trim()) &&
+              !/^&gt;\s?/.test(lines[i].trim()) &&
+              !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim())
+            ) {
+              paraLines.push(lines[i]);
+              i++;
+            }
+            htmlParts.push('<p>' + paraLines.map(formatInline).join('<br />') + '</p>');
+          }
+
+          // 8. Restore inline tokens (code + math)
+          var result = htmlParts.join('');
+          result = result.replace(/\u0000I(\d+)\u0000/g, function (_m, idx) {
+            return inlines[Number(idx)];
+          });
+          // Fallback in case any block placeholder stayed inline
+          result = result.replace(/\u0000B(\d+)\u0000/g, function (_m, idx) {
+            return blocks[Number(idx)];
+          });
+
+          return result;
+        }
+
+        // ---------- Rendering ----------
+        function renderModeUI() {
+          var buttons = modeSwitcher.querySelectorAll('.mode-pill');
+          for (var i = 0; i < buttons.length; i++) {
+            var btn = buttons[i];
+            var active = btn.getAttribute('data-mode') === state.selectedMode;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          }
+          modeIndicator.textContent = 'Mode: ' + state.selectedMode;
+        }
+
+        function renderSidebar() {
+          sessionList.innerHTML = '';
+          sessionCount.textContent = state.sessions.length + (state.sessions.length === 1 ? ' session' : ' sessions');
+
+          if (state.sessions.length === 0) {
+            var empty = document.createElement('div');
+            empty.className = 'session-empty';
+            empty.textContent = 'No saved sessions yet.';
+            sessionList.appendChild(empty);
+            return;
+          }
+
+          state.sessions.forEach(function (session) {
+            var row = document.createElement('div');
+            row.className = 'session-item' + (session.id === state.activeSessionId ? ' active' : '');
+            row.setAttribute('role', 'listitem');
+
+            var selectBtn = document.createElement('button');
+            selectBtn.type = 'button';
+            selectBtn.className = 'session-select';
+            selectBtn.setAttribute('data-session-id', session.id);
+
+            var title = document.createElement('div');
+            title.className = 'session-title';
+            title.textContent = session.title;
+
+            var meta = document.createElement('div');
+            meta.className = 'session-meta';
+            var msgCount = session.messages.length;
+            meta.textContent =
+              (msgCount === 0 ? 'Empty' : msgCount + (msgCount === 1 ? ' msg' : ' msgs')) +
+              ' · ' +
+              formatRelativeTime(session.updatedAt);
+
+            selectBtn.appendChild(title);
+            selectBtn.appendChild(meta);
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'session-delete';
+            delBtn.setAttribute('data-delete-id', session.id);
+            delBtn.setAttribute('aria-label', 'Delete session ' + session.title);
+            delBtn.title = 'Delete session';
+            delBtn.textContent = '×';
+
+            row.appendChild(selectBtn);
+            row.appendChild(delBtn);
+            sessionList.appendChild(row);
+          });
+        }
+
+        function scrollToBottom() {
+          requestAnimationFrame(function () {
+            chatScroll.scrollTop = chatScroll.scrollHeight;
+          });
+        }
+
+        function renderMessages() {
+          var session = getActiveSession();
+          state.copyStore = Object.create(null);
+          chatMessages.innerHTML = '';
+
+          if (session.messages.length === 0 && !(state.isLoading && state.pendingSessionId === session.id)) {
+            var welcome = document.createElement('div');
+            welcome.className = 'welcome';
+
+            var emblem = document.createElement('div');
+            emblem.className = 'welcome-emblem';
+            emblem.innerHTML =
+              '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                '<path d="M12 2.5L20.5 7.4V16.6L12 21.5L3.5 16.6V7.4L12 2.5Z" stroke="#22d3ee" stroke-width="1.6"/>' +
+                '<path d="M12 7L16.5 9.6V14.4L12 17L7.5 14.4V9.6L12 7Z" fill="rgba(34,211,238,0.22)" stroke="#67e8f9" stroke-width="1.2"/>' +
+                '<circle cx="12" cy="12" r="1.5" fill="#cffafe"/>' +
+              '</svg>';
+
+            var h2 = document.createElement('h2');
+            h2.className = 'welcome-title';
+            h2.textContent = 'QNTM // HIGH-SIGNAL AI';
+
+            var sub = document.createElement('p');
+            sub.className = 'welcome-sub';
+            sub.textContent = MODE_DESCRIPTIONS[state.selectedMode] || MODE_DESCRIPTIONS['HIGH-SIGNAL'];
+
+            var grid = document.createElement('div');
+            grid.className = 'starter-grid';
+
+            STARTER_PROMPTS.forEach(function (starter) {
+              var card = document.createElement('button');
+              card.type = 'button';
+              card.className = 'starter-card';
+              card.setAttribute('data-starter', starter.text);
+
+              var label = document.createElement('span');
+              label.className = 'starter-label';
+              label.textContent = starter.label;
+
+              var body = document.createElement('span');
+              body.className = 'starter-text';
+              body.textContent = starter.text;
+
+              card.appendChild(label);
+              card.appendChild(body);
+              grid.appendChild(card);
+            });
+
+            welcome.appendChild(emblem);
+            welcome.appendChild(h2);
+            welcome.appendChild(sub);
+            welcome.appendChild(grid);
+            chatMessages.appendChild(welcome);
+            return;
+          }
+
+          session.messages.forEach(function (msg) {
+            var row = document.createElement('article');
+            row.className = 'message-row ' + msg.role;
+
+            var meta = document.createElement('div');
+            meta.className = 'message-meta';
+            var roleSpan = document.createElement('span');
+            roleSpan.className = 'message-meta-role';
+            if (msg.role === 'user') {
+              roleSpan.textContent = 'You';
+            } else {
+              roleSpan.textContent = 'QNTM · ' + (msg.mode || session.mode || state.selectedMode);
+            }
+            meta.appendChild(roleSpan);
+
+            var bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            var text = msg.parts && msg.parts[0] ? msg.parts[0].text : '';
+
+            if (msg.role === 'user') {
+              bubble.textContent = text;
+            } else {
+              var md = document.createElement('div');
+              md.className = 'md-content';
+              md.innerHTML = formatMarkdown(text);
+              bubble.appendChild(md);
+            }
+
+            row.appendChild(meta);
+            row.appendChild(bubble);
+            chatMessages.appendChild(row);
+          });
+
+          if (state.isLoading && state.pendingSessionId === session.id) {
+            var typingRow = document.createElement('div');
+            typingRow.className = 'message-row model';
+            typingRow.id = 'typingIndicator';
+
+            var tMeta = document.createElement('div');
+            tMeta.className = 'message-meta';
+            var tRole = document.createElement('span');
+            tRole.className = 'message-meta-role';
+            tRole.textContent = 'QNTM · ' + state.selectedMode;
+            tMeta.appendChild(tRole);
+
+            var tBubble = document.createElement('div');
+            tBubble.className = 'typing-bubble';
+            tBubble.innerHTML =
+              '<div class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></div>' +
+              '<span class="typing-text">Synthesizing response...</span>';
+
+            typingRow.appendChild(tMeta);
+            typingRow.appendChild(tBubble);
+            chatMessages.appendChild(typingRow);
+          }
+
+          if (state.lastError && state.lastFailedSessionId === session.id && !state.isLoading) {
+            var errRow = document.createElement('div');
+            errRow.className = 'message-row error';
+
+            var errMeta = document.createElement('div');
+            errMeta.className = 'message-meta';
+            var errRole = document.createElement('span');
+            errRole.className = 'message-meta-role';
+            errRole.textContent = 'Error';
+            errMeta.appendChild(errRole);
+
+            var errBubble = document.createElement('div');
+            errBubble.className = 'message-bubble';
+
+            var errText = document.createElement('span');
+            errText.textContent = state.lastError;
+
+            var retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'retry-btn';
+            retryBtn.id = 'retryBtn';
+            retryBtn.textContent = 'Retry';
+
+            errBubble.appendChild(errText);
+            errBubble.appendChild(retryBtn);
+            errRow.appendChild(errMeta);
+            errRow.appendChild(errBubble);
+            chatMessages.appendChild(errRow);
+          }
+
+          scrollToBottom();
+        }
+
+        // ---------- Input Helpers ----------
+        function resizeTextarea() {
+          messageInput.style.height = 'auto';
+          var nextHeight = Math.min(messageInput.scrollHeight, 180);
+          messageInput.style.height = Math.max(nextHeight, 26) + 'px';
+        }
+
+        function updateSendButton() {
+          sendBtn.disabled = state.isLoading || !messageInput.value.trim();
+        }
+
+        function focusComposer() {
+          if (!isMobile()) {
+            messageInput.focus();
+          }
+        }
+
+        // ---------- API Call ----------
+        async function requestReply(session) {
+          var mode = state.selectedMode;
+          state.isLoading = true;
+          state.pendingSessionId = session.id;
+          state.lastError = null;
+          state.lastFailedSessionId = null;
+          updateSendButton();
+          renderMessages();
+
+          var payloadHistory = session.messages.map(function (m) {
+            return {
+              role: m.role,
+              parts: [{ text: m.parts[0].text }]
+            };
+          });
+
+          try {
+            var response = await fetch('/api/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: payloadHistory,
+                mode: mode
+              })
+            });
+
+            var data = null;
+            try {
+              data = await response.json();
+            } catch (_) {
+              data = null;
+            }
+
+            if (!response.ok) {
+              var serverErr = data && typeof data.error === 'string' ? data.error : 'Request failed (' + response.status + ').';
+              throw new Error(serverErr);
+            }
+
+            if (!data || typeof data.reply !== 'string' || !data.reply.trim()) {
+              throw new Error('Server returned an unexpected empty reply.');
+            }
+
+            session.messages.push({
+              role: 'model',
+              parts: [{ text: data.reply }],
+              mode: mode
+            });
+            session.mode = mode;
+            session.updatedAt = Date.now();
+            persistState();
+          } catch (err) {
+            state.lastError = err && err.message ? err.message : 'Unable to reach /api/chat.';
+            state.lastFailedSessionId = session.id;
+          } finally {
+            state.isLoading = false;
+            state.pendingSessionId = null;
+            updateSendButton();
+            renderSidebar();
+            renderMessages();
+          }
+        }
+
+        function sendPrompt(rawText) {
+          var text = String(rawText || '').trim();
+          if (!text || state.isLoading) return;
+
+          var session = getActiveSession();
+          if (session.messages.length === 0) {
+            session.title = autoTitle(text);
+          }
+          session.messages.push({
+            role: 'user',
+            parts: [{ text: text }]
+          });
+          session.mode = state.selectedMode;
+          session.updatedAt = Date.now();
+
+          messageInput.value = '';
+          resizeTextarea();
+          persistState();
+          renderSidebar();
+          requestReply(session);
+        }
+
+        // ---------- Copy Helper ----------
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.pointerEvents = 'none';
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (_) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        function handleCopy(btn) {
+          var id = btn.getAttribute('data-copy-id');
+          if (!id || !Object.prototype.hasOwnProperty.call(state.copyStore, id)) return;
+          var raw = state.copyStore[id];
+
+          function markCopied() {
+            btn.textContent = 'Copied ✓';
+            btn.classList.add('copied');
+            window.setTimeout(function () {
+              btn.textContent = 'Copy';
+              btn.classList.remove('copied');
+            }, 1800);
+          }
+
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(raw).then(markCopied).catch(function () {
+              if (fallbackCopy(raw)) markCopied();
+            });
+          } else if (fallbackCopy(raw)) {
+            markCopied();
+          }
+        }
+
+        // ---------- Events ----------
+        sidebarToggleBtn.addEventListener('click', toggleSidebar);
+        mobileCloseBtn.addEventListener('click', closeMobileSidebar);
+        sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+        newSessionBtn.addEventListener('click', function () {
+          createSession(true);
+        });
+
+        clearAllBtn.addEventListener('click', function () {
+          if (!state.clearConfirming) {
+            state.clearConfirming = true;
+            clearAllBtn.classList.add('confirming');
+            clearAllBtn.textContent = 'Confirm?';
+            clearTimeout(state.clearConfirmTimer);
+            state.clearConfirmTimer = window.setTimeout(function () {
+              state.clearConfirming = false;
+              clearAllBtn.classList.remove('confirming');
+              clearAllBtn.textContent = 'Clear All';
+            }, 3000);
+            return;
+          }
+          clearTimeout(state.clearConfirmTimer);
+          state.clearConfirming = false;
+          clearAllBtn.classList.remove('confirming');
+          clearAllBtn.textContent = 'Clear All';
+          state.sessions = [];
+          state.lastError = null;
+          state.lastFailedSessionId = null;
+          createSession(true);
+        });
+
+        sessionList.addEventListener('click', function (e) {
+          var target = e.target;
+          if (!target) return;
+
+          var delBtn = target.closest('[data-delete-id]');
+          if (delBtn) {
+            e.stopPropagation();
+            deleteSession(delBtn.getAttribute('data-delete-id'));
+            return;
+          }
+
+          var selectBtn = target.closest('[data-session-id]');
+          if (selectBtn) {
+            var id = selectBtn.getAttribute('data-session-id');
+            if (id && id !== state.activeSessionId) {
+              state.activeSessionId = id;
+              persistState();
+              renderSidebar();
+              renderMessages();
+            }
+            closeMobileSidebar();
+          }
+        });
+
+        modeSwitcher.addEventListener('click', function (e) {
+          var pill = e.target && e.target.closest ? e.target.closest('.mode-pill') : null;
+          if (!pill) return;
+          var nextMode = pill.getAttribute('data-mode');
+          if (!nextMode || VALID_MODES.indexOf(nextMode) === -1) return;
+          state.selectedMode = nextMode;
+          persistState();
+          renderModeUI();
+          var session = getActiveSession();
+          if (session.messages.length === 0) {
+            renderMessages();
+          }
+        });
+
+        chatMessages.addEventListener('click', function (e) {
+          var target = e.target;
+          if (!target || !target.closest) return;
+
+          var copyBtn = target.closest('.copy-btn');
+          if (copyBtn) {
+            handleCopy(copyBtn);
+            return;
+          }
+
+          var starterBtn = target.closest('[data-starter]');
+          if (starterBtn) {
+            sendPrompt(starterBtn.getAttribute('data-starter'));
+            return;
+          }
+
+          var retryBtn = target.closest('#retryBtn');
+          if (retryBtn) {
+            var session = getActiveSession();
+            if (session.messages.length > 0 && session.messages[session.messages.length - 1].role === 'user') {
+              requestReply(session);
+            }
+          }
+        });
+
+        composerForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          sendPrompt(messageInput.value);
+        });
+
+        messageInput.addEventListener('input', function () {
+          resizeTextarea();
+          updateSendButton();
+        });
+
+        messageInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+            e.preventDefault();
+            sendPrompt(messageInput.value);
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          if (!isMobile()) {
+            closeMobileSidebar();
+          }
+        });
+
+        // Boot
+        loadState();
+        renderModeUI();
+        renderSidebar();
+        renderMessages();
+        resizeTextarea();
+        updateSendButton();
+      })();
+    </script>
+  </body>
+</html>
