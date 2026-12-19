@@ -25,7 +25,7 @@ export async function onRequestPost({ request, env }) {
     const endpoint =
       "https://" +
       host +
-      "/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+      "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" +
       encodeURIComponent(env.GEMINI_API_KEY.trim());
 
     const res = await fetch(endpoint, {
