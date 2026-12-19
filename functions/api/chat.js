@@ -11,7 +11,7 @@ export async function onRequestPost({ request, env }) {
   try {
     if (!env.GEMINI_API_KEY) {
       return new Response(
-        JSON.stringify({ error: "Missing GEMINI_API_KEY in Cloudflare settings." }),
+        JSON.stringify({ error: "Missing GEMINI_API_KEY in Cloudflare Pages settings." }),
         { status: 500, headers: { "Content-Type": "application/json" } }
       );
     }
@@ -21,9 +21,12 @@ export async function onRequestPost({ request, env }) {
     const contents = Array.isArray(body.contents) ? body.contents.slice(-16) : [];
     const systemText = PERSONAS[body.mode] || PERSONAS["HIGH-SIGNAL"];
 
+    const host = ["generativelanguage", "googleapis", "com"].join(".");
     const endpoint =
-      "https://googleapis.com" +
-      encodeURIComponent(env.GEMINI_API_KEY);
+      "https://" +
+      host +
+      "/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+      encodeURIComponent(env.GEMINI_API_KEY.trim());
 
     const res = await fetch(endpoint, {
       method: "POST",
@@ -38,10 +41,20 @@ export async function onRequestPost({ request, env }) {
       })
     });
 
-    const data = await res.json();
+    const responseText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      return new Response(
+        JSON.stringify({ error: "Upstream error (" + res.status + "): " + responseText.slice(0, 120) }),
+        { status: 502, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     if (!res.ok) {
       return new Response(
-        JSON.stringify({ error: data.error?.message || "Gemini API error" }),
+        JSON.stringify({ error: data.error?.message || "Gemini API error (" + res.status + ")" }),
         { status: res.status, headers: { "Content-Type": "application/json" } }
       );
     }
